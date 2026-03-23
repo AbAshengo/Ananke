@@ -12,7 +12,10 @@ namespace WKDPlatformService
 
         static void Main(string[] args)
         {
-            CreateHostBuilder(args).Build().Run();
+            IHostBuilder builder = CreateHostBuilder(args);            
+
+            builder.Build()
+            .Run();
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
@@ -33,6 +36,18 @@ namespace WKDPlatformService
                     {
                        
                     });
+                })
+                .ConfigureServices((hostcontet, services) =>
+                {
+                    IConfiguration configuration = hostcontet.Configuration;
+                    string connString = configuration.GetConnectionString("Host=localhost;Port=5432;Database=WKDlocal;Username=su;")?? "";
+                    if (!String.IsNullOrEmpty(connString))
+                    {
+                        Environment.SetEnvironmentVariable("PGSQL_CONN_STRING", connString);
+                    }
+
+                    Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
+                    Environment.SetEnvironmentVariable("ACTIVEMQ_CONN_STRING", "tcp://localhost:61616");
                 });
     }
 }
